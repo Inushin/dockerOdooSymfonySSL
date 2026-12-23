@@ -1,4 +1,3 @@
-version: "3"
 services:
 ##############################
 # PHP Container
@@ -14,14 +13,14 @@ services:
        - ./data/certbotSymfony/www:/var/www/certbot/
 
      expose:
-       - 9000
+       - "9000"
      networks:
        - default
 ##############################
 # NGINX Container
 ##############################
   nginx:
-     image: nginx:1.15-alpine
+     image: nginx:1.30.9
      expose:
        - "80"
        - "443"
@@ -40,18 +39,19 @@ services:
 # PostgreSQL Container
 ##############################
   db:
-     image: postgres:13
+     image: postgres:19.0-trixie
      volumes:
        - db-data:/var/lib/postgresql/data/pgdata
      ports:
        - 5432:5432/tcp
      environment:
-       - POSTGRES_PASSWORD=pg_pass
-       - POSTGRES_USER=pg_user
-       - POSTGRES_DB=pg_db_name
-       - PGDATA=/var/lib/postgresql/data/pgdata
+       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pg_pass}
+       POSTGRES_USER: ${POSTGRES_USER:-pg_user}
+       POSTGRES_DB: ${POSTGRES_DB:-pg_db_name}
+       PGDATA: /var/lib/postgresql/data/pgdata
+     restart: unless-stopped
   web:
-     image: odoo:13.0
+     image: odoo:20.0-20261215
      depends_on:
        - db
      volumes:
@@ -61,17 +61,18 @@ services:
      #This command initialize the DB so Odoo can work.
      #Edit with your DB info.
      #After initializing the first time, comment it.  
-     command: "odoo -i base -d pg_db_name --stop-after-init --db_host=db -r pg_user -w pg_pass"
+     command: "odoo -i base -d ${POSTGRES_DB:-pg_db_name} --stop-after-init --db_host=db -r ${POSTGRES_USER:-pg_user} -w ${POSTGRES_PASSWORD:-pg_pass}"
+     restart: unless-stopped
 ##############################
 # Certbot Container
 ##############################
   certbot:
-     image: certbot/certbot:latest
+     image: certbot/certbot:v5.12.1
      volumes:
        - ./data/certbot/conf:/etc/letsencrypt/:rw
        - ./data/certbotSymfony/conf:/etc/letsencrypt/symfony/:rw
        - ./data/certbotSymfony/www:/var/www/certbot/:rw
-     entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+     entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew --config-dir /etc/letsencrypt/symfony; certbot renew; sleep 12h & wait $${!}; done;'"
 volumes:
   db-data:
     driver: local

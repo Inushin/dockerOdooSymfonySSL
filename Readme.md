@@ -1,4 +1,4 @@
-# 🐳 Docker + PHP 7.4 + PostgreSQL 13 + Odoo 13 + Nginx + Certbot(HTTPS) + Symfony 5 Boilerplate 🐳
+# 🐳 Docker + PHP 8.5 + PostgreSQL 19 + Odoo 20 + Nginx + Certbot(HTTPS) + Symfony 8 Boilerplate 🐳
 
 ![symfonyOdoo](https://user-images.githubusercontent.com/57062736/151148982-188f8427-5a88-430d-9247-5eca67072f40.png)
 
@@ -10,14 +10,14 @@ Created from `https://github.com/Inushin/dockerSymfonySSL`
 
 ![docker_facebook_share](https://user-images.githubusercontent.com/57062736/139103227-36f3cb32-c3c1-4158-b99e-25a31e955f44.png)
 
-This is a complete stack for running Odoo with NGINX, PostgreSQL and PHP into Docker containers using docker-compose tool and with Certbot for the HTTPS certificate.
+This is a complete stack for running Odoo with NGINX, PostgreSQL and PHP in Docker containers using Docker Compose and with Certbot for the HTTPS certificate.
 
 It is composed by 5 containers:
 
 - `nginx`, acting as the webserver.
-- `php`, the PHP-FPM container with the 7.4 PHPversion.
-- `db` which is the PostgreSQL database container with a **PostgreSQL 13** image.
-- `web` the Odoo container with the 13 Odoo version.
+- `php`, the PHP-FPM container with the **PHP 8.5** image.
+- `db` which is the PostgreSQL database container with a **PostgreSQL 19** image.
+- `web` the Odoo container with the **Odoo 20** image.
 - `certbot` generates the SSL certificate for your personal domain.
 
 ## 🚨 Warning 🚨
@@ -28,7 +28,7 @@ We are using Symfony for the webservice, and Symfony works better with IDs (if w
 
 ![Docker Installation Illustration](https://user-images.githubusercontent.com/57062736/139102730-d6f51d53-ffb3-44bb-be5e-2bdf48d91295.png)
 
-0. You need **Docker** and **Docker-compose** where you are going to launch this so, if you do not have it... click [HERE](https://github.com/Inushin/dockerOdooSymfonySSL#installing-docker-docker-compose-and-composer) or go to the end of this `.md` ^^
+0. You need **Docker** and **Docker Compose** where you are going to launch this, so if you do not have it... click [HERE](https://github.com/Inushin/dockerOdooSymfonySSL#installing-docker-docker-compose-and-composer) or go to the end of this `.md` ^^
 
 1. Clone this rep.
 
@@ -36,7 +36,7 @@ We are using Symfony for the webservice, and Symfony works better with IDs (if w
 
 3. Edit `initOdooSSL` with your ODOO domain and an email.
 
-4. Edit the `docker-compose.yml` with your DB information.
+4. Update the database credentials in the root `.env` file if needed.
 
 5. Edit `data/nginx/web.conf` with your ODOO domain.
 
@@ -50,13 +50,13 @@ We are using Symfony for the webservice, and Symfony works better with IDs (if w
 
 10. Edit `data/nginx/web.conf` and uncomment the HTTPS config.
 
-11. Generate your Symfony proyect going to the php container `docker-compose exec php bash`. Then, go to symfony folder, `/var/www/certbot/phpDir/symfony`, and run `composer create-project symfony/skeleton NAME_OF_THE_PROJECT`. If you need to install **Composer** click [HERE](https://github.com/Inushin/dockerOdooSymfonySSL#installing-docker-docker-compose-and-composer) or go to the end of this `.md` ^^
+11. Generate your Symfony project going to the php container `docker compose exec php bash`. Then, go to the Symfony folder, `/var/www/certbot/phpDir/symfony`, and run `composer create-project symfony/skeleton NAME_OF_THE_PROJECT`. If you need to install **Composer** click [HERE](https://github.com/Inushin/dockerOdooSymfonySSL#installing-docker-docker-compose-and-composer) or go to the end of this `.md` ^^
 
 12. Edit `data/nginx/web.conf` with your domain and your project dir.
 
-13. Run `docker-compose down`
+13. Run `docker compose down`
 
-14. Run `docker-compose up -d`
+14. Run `docker compose up -d`
 
 15. The 5 containers are deployed:
 
@@ -73,21 +73,21 @@ Creating docker-certbot-1 ... done
 16. Remember to edit the `env` file at the root of the Symfony's project. `db` is the name of the container that has your database:
 
 ```yaml
-DATABASE_URL=postgresql://postgresql_db_user_name:postgresql_db_user_pass@db:5432/db_odoo_name?serverVersion=13&charset=utf8
+DATABASE_URL=postgresql://pg_user:pg_pass@db:5432/pg_db_name?serverVersion=19&charset=utf8
 ```
 
 ## Docker's useful commands 📑
 ![Docker Commands Illustration](https://user-images.githubusercontent.com/57062736/139102966-25f28be1-f768-49bd-a8a1-915a8465de9e.png)
 
-- Run Docker-compose: `docker-compose up -d` / `docker-compose up`
+- Run Docker Compose: `docker compose up -d` / `docker compose up`
 
-- Check Docker-compose's volumens status: `docker-compose ps -a` / `docker-compose ps`
+- Check Docker Compose volume status: `docker compose ps -a` / `docker compose ps`
 
 - Check Docker's images: `docker images -a`
 
 - Remove Docker's images: `docker rmi -f imageID1 imageID2 ...` (-f = force)
 
-- Enter to a Docker's volumen: `docker-compose exec VolumenID sh` / `docker-compose exec VolumenID bash`
+- Enter a container: `docker compose exec VolumenID sh` / `docker compose exec VolumenID bash`
 
 - Copy a file to the docker we want to: `docker cp file docker_id:/dir`
 
@@ -116,15 +116,11 @@ DATABASE_URL=postgresql://postgresql_db_user_name:postgresql_db_user_pass@db:543
 
 4. Starts Docker's service each time you run the SO: `chkconfig docker on`
 
-- Docker-compose installation
+- Docker Compose installation
 
-1. Download and install Docker-compose: `curl -L "https://github.com/docker/compose/releases/download/1.26.2/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose`
+1. Use the Docker repository for your OS and install the Compose plugin: `apt-get install docker-compose-plugin` on Debian/Ubuntu or `yum install docker-compose-plugin` on RPM-based systems.
 
-2. Make it executable from anywhere: `chmod +x /usr/local/bin/docker-compose`
-
-3. Makes an direct access for docker-compose: `ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose`
-
-4. Check the version and the installation: `docker-compose --version`
+2. Check the installed version: `docker compose version`
 
 - Composer installation
 
@@ -145,3 +141,4 @@ If you find any bug or just want to give your feedback (remember the ⭐ ^^), **
 - 1.2 - Updated useful Docker commands - 10/02/2022
 - 2.1 - Added the OdooDB initialitation command to the docker-compose.yml - 10/04/2022
 - [v2.2 - Current](https://github.com/Inushin/dockerOdooSymfonySSL/tree/v2.2) - Remove unneeded files and folders - 03/12/2022
+- 3.0 - Updated PHP 8.5, PostgreSQL 19, Odoo 20, Nginx 1.30 and Certbot 5.12 - 23/12/2026
